@@ -4,6 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>About & Source — Team Lead Josh's Guidelines for Retail Customers</title>
+    <link rel="icon" type="image/svg+xml" href="{{ asset('favicon.svg') }}">
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 
     @if(app()->isProduction() && config('services.matomo.url') && config('services.matomo.site_id'))
