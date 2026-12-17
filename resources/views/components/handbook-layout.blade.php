@@ -90,7 +90,14 @@
     </main>
 
     <footer class="border-t border-slate-200 bg-white py-6 text-center text-xs font-mono text-slate-500">
-       &copy; <?php echo date("Y"); ?> Team Lead Josh - OFFICIAL COMPLIANCE HANDBOOK // BUILT WITH LARAVEL &amp; TAILWIND CSS
+    &copy; <?php echo date("Y"); ?> Team Lead Josh // OFFICIAL COMPLIANCE HANDBOOK // BUILT WITH LARAVEL &amp; TAILWIND CSS
+        <div class="mt-3 flex justify-center gap-4 text-xs font-mono">
+    <a href="{{ route('about') }}" class="underline hover:text-white">About & Stack</a>
+    <span>•</span>
+    <a href="https://github.com/DigitalPickaxeGithub/teamleadrules" target="_blank" rel="noopener noreferrer" class="underline hover:text-white">GitHub</a>
+    <span>•</span>
+    <a href="https://www.linkedin.com/in/josh-malik-196b5a3/" target="_blank" rel="noopener noreferrer" class="underline hover:text-white">LinkedIn</a>
+</div>   
     </footer>
 </body>
 </html>
