@@ -1,4 +1,9 @@
-<x-handbook-layout :title="$rule->policy_code . ' — ' . $rule->title">
+<x-handbook-layout
+    :title="$rule->policy_code . ' — ' . $rule->title"
+    :description="$rule->body"
+    :image="$rule->photo_path ? asset('storage/' . $rule->photo_path) : asset('storage/rules/rule-001.jpg')"
+    :url="route('rules.show', $rule)"
+>
     <div class="mb-6">
         <a href="{{ route('rules.index') }}" class="inline-flex items-center text-sm font-mono text-slate-600 hover:text-slate-900">
             &larr; Back to All Guidelines
@@ -58,19 +63,74 @@
             <p class="mt-4 text-slate-700 leading-relaxed text-lg">
                 {{ $rule->body }}
             </p>
-             <div class="mt-6 pt-6 border-t border-slate-200 flex flex-wrap items-center justify-between gap-4">
-                <form method="POST" action="{{ route('rules.comply', $rule) }}">
-                    @csrf
-                    @php
-                        $complied = $rule->isCompliedBy(auth()->user());
-                    @endphp
-                    <button
-                        type="submit"
-                        class="inline-flex items-center gap-2 px-4 py-2 rounded font-mono text-xs font-bold uppercase tracking-wider transition {{ $complied ? 'bg-emerald-600 text-white hover:bg-emerald-700' : 'bg-slate-900 text-amber-400 hover:bg-slate-800' }}"
+
+            <div class="mt-6 pt-6 border-t border-slate-200 flex flex-wrap items-center justify-between gap-4">
+                <div class="flex flex-wrap items-center gap-3">
+                    <form method="POST" action="{{ route('rules.comply', $rule) }}">
+                        @csrf
+                        @php
+                            $complied = $rule->isCompliedBy(auth()->user());
+                        @endphp
+                        <button
+                            type="submit"
+                            class="inline-flex items-center gap-2 px-4 py-2 rounded font-mono text-xs font-bold uppercase tracking-wider transition {{ $complied ? 'bg-emerald-600 text-white hover:bg-emerald-700' : 'bg-slate-900 text-amber-400 hover:bg-slate-800' }}"
+                        >
+                            <span>{{ $complied ? '✓ Compliance Logged' : 'Acknowledge & Comply' }}</span>
+                        </button>
+                    </form>
+
+                    {{-- Native Web Share + Copy Link Fallback --}}
+                    <div
+                        x-data="{
+                            copied: false,
+                            canNativeShare: !!navigator.share,
+                            shareUrl: '{{ route('rules.show', $rule) }}',
+                            shareTitle: @js($rule->policy_code . ' — ' . $rule->title),
+                            shareText: @js($rule->body),
+                            async copyLink() {
+                                await navigator.clipboard.writeText(this.shareUrl);
+                                this.copied = true;
+                                if (window._paq) { _paq.push(['trackEvent', 'Share', 'Copy Link', '{{ $rule->policy_code }}']); }
+                                setTimeout(() => this.copied = false, 2000);
+                            },
+                            async share() {
+                                if (window._paq) { _paq.push(['trackEvent', 'Share', 'Share Rule', '{{ $rule->policy_code }}']); }
+                                if (this.canNativeShare) {
+                                    try {
+                                        await navigator.share({
+                                            title: this.shareTitle,
+                                            text: this.shareText,
+                                            url: this.shareUrl,
+                                        });
+                                        return;
+                                    } catch (err) {
+                                        if (err.name === 'AbortError') return;
+                                    }
+                                }
+                                await this.copyLink();
+                            }
+                        }"
+                        class="flex items-center gap-2"
                     >
-                        <span>{{ $complied ? '✓ Compliance Logged' : 'Acknowledge & Comply' }}</span>
-                    </button>
-                </form>
+                        <button
+                            type="button"
+                            @click="share()"
+                            class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded border border-slate-300 bg-white text-slate-700 font-mono text-xs font-semibold uppercase tracking-wider hover:bg-slate-900 hover:text-amber-400 transition"
+                        >
+                            <span x-text="copied ? '✓ Link Copied' : (canNativeShare ? 'Share Rule' : 'Copy Link')"></span>
+                        </button>
+
+                        <button
+                            x-show="canNativeShare"
+                            x-cloak
+                            type="button"
+                            @click="copyLink()"
+                            class="inline-flex items-center gap-1.5 px-3 py-2 rounded border border-slate-200 bg-slate-50 text-slate-600 font-mono text-xs uppercase tracking-wider hover:bg-slate-100 transition"
+                        >
+                            <span x-text="copied ? '✓ Copied' : 'Copy Link'"></span>
+                        </button>
+                    </div>
+                </div>
 
                 <span class="font-mono text-xs text-slate-500">
                     {{ $rule->compliers()->count() }} {{ Str::plural('Shopper', $rule->compliers()->count()) }} in Compliance

@@ -1,12 +1,34 @@
+@props([
+    'title' => "Team Lead Josh's Guidelines for Retail Customers",
+    'description' => 'Standard Operating Procedures // Official Compliance Handbook for Retail Customers.',
+    'image' => asset('storage/rules/rule-001.jpg'),
+    'url' => url()->current(),
+])
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>{{ $title ?? "Team Lead Josh's Guidelines for Retail Customers" }}</title>
+    <title>{{ $title }}</title>
+    <meta name="description" content="{{ $description }}">
+
+    <!-- OpenGraph / Facebook / iMessage / Discord -->
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="Team Lead Josh's Guidelines">
+    <meta property="og:url" content="{{ $url }}">
+    <meta property="og:title" content="{{ $title }}">
+    <meta property="og:description" content="{{ $description }}">
+    <meta property="og:image" content="{{ $image }}">
+
+    <!-- Twitter / X Large Preview Card -->
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="{{ $title }}">
+    <meta name="twitter:description" content="{{ $description }}">
+    <meta name="twitter:image" content="{{ $image }}">
+
     <link rel="icon" type="image/svg+xml" href="{{ asset('favicon.svg') }}">
     @vite(['resources/css/app.css', 'resources/js/app.js'])
-@if(app()->isProduction() && config('services.matomo.url') && config('services.matomo.site_id'))
+    @if(app()->isProduction() && config('services.matomo.url') && config('services.matomo.site_id'))
     <!-- Matomo -->
     <script>
         var _paq = window._paq = window._paq || [];
