@@ -1,10 +1,11 @@
 <?php
 
 use App\Http\Controllers\ProfileController;
-use App\Http\Controllers\RuleController;
-use Illuminate\Support\Facades\Route;
-
 use App\Http\Controllers\RuleComplianceController;
+use App\Http\Controllers\RuleController;
+use App\Models\Rule;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Route;
 
 Route::post('/rules/{rule:rule_number}/comply', RuleComplianceController::class)
     ->middleware('auth')
@@ -13,9 +14,38 @@ Route::post('/rules/{rule:rule_number}/comply', RuleComplianceController::class)
 Route::get('/', [RuleController::class, 'index'])->name('rules.index');
 Route::get('/rules/{rule:rule_number}', [RuleController::class, 'show'])->name('rules.show');
 
-Route::get('/dashboard', function () {
-    return view('dashboard');
-})->middleware(['auth', 'verified'])->name('dashboard');
+Route::middleware(['auth', 'verified'])->group(function () {
+    Route::get('/dashboard', function () {
+        $user = auth()->user();
+        $completedRules = $user->rules()->get();
+        $completedIds = $completedRules->pluck('id');
+
+        $lateRules = Rule::whereNotIn('id', $completedIds)
+            ->orderBy('rule_number')
+            ->get();
+
+        $totalRules = $completedRules->count() + $lateRules->count();
+        $defaultLateDueDate = $user->created_at->copy()->subDay()->startOfDay();
+
+        return view('dashboard', compact(
+            'completedRules',
+            'lateRules',
+            'totalRules',
+            'defaultLateDueDate'
+        ));
+    })->name('dashboard');
+
+    Route::patch('/dashboard/rules/{rule:rule_number}', function (Request $request, Rule $rule) {
+        $validated = $request->validate([
+            'due_date' => ['nullable', 'date'],
+            'notes' => ['nullable', 'string', 'max:500'],
+        ]);
+
+        auth()->user()->rules()->updateExistingPivot($rule->id, $validated);
+
+        return back()->with('status', 'Shift tracker updated.');
+    })->name('dashboard.rules.update');
+});
 
 Route::middleware('auth')->group(function () {
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');

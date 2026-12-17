@@ -31,8 +31,17 @@ class User extends Authenticatable
         ];
     }
 
+   public function rules(): BelongsToMany
+    {
+        return $this->belongsToMany(Rule::class)
+            ->withPivot(['due_date', 'notes'])
+            ->withTimestamps()
+            ->orderByRaw('rule_user.due_date IS NULL, rule_user.due_date ASC');
+    }
+
     public function compliedRules(): BelongsToMany
     {
-        return $this->belongsToMany(Rule::class)->withTimestamps();
+        return $this->rules();
     }
+    
 }
