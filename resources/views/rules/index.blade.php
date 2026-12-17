@@ -41,9 +41,51 @@
                         <a href="{{ route('rules.show', $rule) }}" class="font-mono text-xs font-bold uppercase tracking-wider px-2.5 py-1 rounded bg-slate-900 text-amber-400 hover:bg-slate-800">
                             {{ $rule->policy_code }}
                         </a>
-                        <span class="font-mono text-xs uppercase tracking-wider text-slate-500">
-                            DEPT: {{ $rule->department }}
-                        </span>
+
+                        <div class="flex items-center gap-3">
+                            <span class="font-mono text-xs uppercase tracking-wider text-slate-500">
+                                DEPT: {{ $rule->department }}
+                            </span>
+
+                            {{-- Quick Share / Copy Link Button --}}
+                            <div
+                                x-data="{
+                                    copied: false,
+                                    canNativeShare: !!navigator.share,
+                                    shareUrl: '{{ route('rules.show', $rule) }}',
+                                    shareTitle: @js($rule->policy_code . ' — ' . $rule->title),
+                                    shareText: @js($rule->body),
+                                    async share() {
+                                        if (window._paq) {
+                                            _paq.push(['trackEvent', 'Share', 'Carousel Share', '{{ $rule->policy_code }}']);
+                                        }
+                                        if (this.canNativeShare) {
+                                            try {
+                                                await navigator.share({
+                                                    title: this.shareTitle,
+                                                    text: this.shareText,
+                                                    url: this.shareUrl,
+                                                });
+                                                return;
+                                            } catch (err) {
+                                                if (err.name === 'AbortError') return;
+                                            }
+                                        }
+                                        await navigator.clipboard.writeText(this.shareUrl);
+                                        this.copied = true;
+                                        setTimeout(() => this.copied = false, 2000);
+                                    }
+                                }"
+                            >
+                                <button
+                                    type="button"
+                                    @click="share()"
+                                    class="inline-flex items-center gap-1 px-2.5 py-1 rounded border border-slate-300 bg-white text-slate-700 font-mono text-[11px] font-semibold uppercase tracking-wider hover:bg-slate-900 hover:text-amber-400 transition"
+                                >
+                                    <span x-text="copied ? '✓ Copied' : (canNativeShare ? 'Share' : 'Copy Link')"></span>
+                                </button>
+                            </div>
+                        </div>
                     </div>
 
                     @if ($rule->photo_path && file_exists(public_path('storage/' . $rule->photo_path)))
@@ -59,33 +101,34 @@
                                 >
                             </a>
 
-                 @if ($rule->field_note)
-                    @php
-                        $noteLabel = $rule->field_note_label ?? 'Field Note';
-                    @endphp
-                    <button
-                        type="button"
-                        @click.stop="showNote = !showNote"
-                        class="absolute top-3 right-3 px-2.5 py-1 rounded bg-slate-900/90 border border-amber-400/60 text-amber-300 font-mono text-[11px] uppercase tracking-wider hover:bg-slate-900 transition"
-                    >
-                        <span x-text="showNote ? '− Hide {{ $noteLabel }}' : '+ {{ $noteLabel }}'"></span>
-                    </button>
+                            @if ($rule->field_note)
+                                @php
+                                    $noteLabel = $rule->field_note_label ?? 'Field Note';
+                                @endphp
+                                <button
+                                    type="button"
+                                    @click.stop="showNote = !showNote"
+                                    class="absolute top-3 right-3 px-2.5 py-1 rounded bg-slate-900/90 border border-amber-400/60 text-amber-300 font-mono text-[11px] uppercase tracking-wider hover:bg-slate-900 transition"
+                                >
+                                    <span x-text="showNote ? '− Hide {{ $noteLabel }}' : '+ {{ $noteLabel }}'"></span>
+                                </button>
 
-                    <div
-                        x-show="showNote"
-                        x-transition.opacity.duration.150ms
-                        x-cloak
-                        class="absolute inset-x-0 bottom-0 z-20 bg-slate-950 border-t-2 border-amber-400 px-5 py-3.5 shadow-2xl"
-                    >
-                        <p class="font-mono text-xs sm:text-sm font-semibold text-amber-300 tracking-wide">
-                            <span class="inline-block bg-amber-400 text-slate-950 font-bold px-1.5 py-0.5 rounded mr-2 text-[10px] uppercase">
-                                {{ $noteLabel }}
-                            </span>{{ $rule->field_note }}
-                        </p>
-                    </div>
-                @endif
-                                    </div>
+                                <div
+                                    x-show="showNote"
+                                    x-transition.opacity.duration.150ms
+                                    x-cloak
+                                    class="absolute inset-x-0 bottom-0 z-20 bg-slate-950 border-t-2 border-amber-400 px-5 py-3.5 shadow-2xl"
+                                >
+                                    <p class="font-mono text-xs sm:text-sm font-semibold text-amber-300 tracking-wide">
+                                        <span class="inline-block bg-amber-400 text-slate-950 font-bold px-1.5 py-0.5 rounded mr-2 text-[10px] uppercase">
+                                            {{ $noteLabel }}
+                                        </span>{{ $rule->field_note }}
+                                    </p>
+                                </div>
+                            @endif
+                        </div>
                     @endif
+
                     <div class="p-6">
                         <h2 class="text-xl font-bold text-slate-900">
                             <a href="{{ route('rules.show', $rule) }}" class="hover:text-amber-700 transition">
@@ -132,7 +175,7 @@
                                 class="h-full w-full object-cover group-hover:scale-105 transition duration-300"
                             >
                         </div>
-                    @endif
+                                            @endif
                     <div class="p-4 flex-1 flex flex-col justify-between">
                         <div>
                             <div class="flex items-center justify-between text-[11px] font-mono text-slate-500 mb-1">
