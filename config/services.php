@@ -14,6 +14,11 @@ return [
     |
     */
 
+	'matomo' => [
+    	'url' => env('MATOMO_URL'),
+    	'site_id' => env('MATOMO_SITE_ID'),
+	],
+
     'postmark' => [
         'key' => env('POSTMARK_API_KEY'),
     ],

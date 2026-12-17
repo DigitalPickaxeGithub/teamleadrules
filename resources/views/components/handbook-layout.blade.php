@@ -6,6 +6,25 @@
     <title>{{ $title ?? "Team Lead Josh's Guidelines for Retail Customers" }}</title>
     <link rel="icon" type="image/svg+xml" href="{{ asset('favicon.svg') }}">
     @vite(['resources/css/app.css', 'resources/js/app.js'])
+@if(app()->isProduction() && config('services.matomo.url') && config('services.matomo.site_id'))
+    <!-- Matomo -->
+    <script>
+        var _paq = window._paq = window._paq || [];
+        /* tracker methods like "setCustomDimension" should be called before "trackPageView" */
+        _paq.push(['trackPageView']);
+        _paq.push(['enableLinkTracking']);
+        (function() {
+            var u = "{{ rtrim(config('services.matomo.url'), '/') }}/";
+            _paq.push(['setTrackerUrl', u + 'matomo.php']);
+            _paq.push(['setSiteId', '{{ config('services.matomo.site_id') }}']);
+            var d = document, g = d.createElement('script'), s = d.getElementsByTagName('script')[0];
+            g.async = true;
+            g.src = u + 'matomo.js';
+            s.parentNode.insertBefore(g, s);
+        })();
+    </script>
+    <!-- End Matomo Code -->
+@endif
 </head>
 <body class="bg-slate-100 text-slate-900 antialiased min-h-screen flex flex-col">
     <header class="bg-slate-900 text-white border-b-4 border-amber-400">
