@@ -115,9 +115,9 @@
         <div class="mt-3 flex justify-center gap-4 text-xs font-mono">
             <a href="{{ url('/about') }}" class="underline hover:text-slate-900">About &amp; Stack</a>
             <span>•</span>
-            <a href="https://github.com" target="_blank" rel="noopener noreferrer" class="underline hover:text-slate-900">GitHub</a>
+            <a href="https://github.com/DigitalPickaxeGithub/teamleadrules" target="_blank" rel="noopener noreferrer" class="underline hover:text-slate-900">GitHub</a>
             <span>•</span>
-            <a href="https://linkedin.com" target="_blank" rel="noopener noreferrer" class="underline hover:text-slate-900">LinkedIn</a>
+            <a href="https://linkedin.com/in/josh-malik-196b5a3/" target="_blank" rel="noopener noreferrer" class="underline hover:text-slate-900">LinkedIn</a>
         </div>
     </footer>
     </body>
