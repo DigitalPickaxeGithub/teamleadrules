@@ -2,7 +2,7 @@
 
 An official compliance handbook and field-evidence archive for everyday retail chaos—written in deadpan standard operating procedure (SOP) prose and built as a full-stack Laravel portfolio application.
 
-**Live Site:** [https://joshmalik.com](https://joshmalik.com)
+**Live Site:** [https://rules.joshmalik.com](https://rules.joshmalik.com)
 
 ## About the Project
 
