@@ -10,7 +10,13 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>{{ $title }}</title>
-    <meta name="description" content="{{ $description }}">
+    @php
+        $defaultDescription = "Team Lead Josh's Rules are the ones that don't really exist, but seem like they must, to explain what we're seeing in the picture.";
+    @endphp
+
+    <meta name="description" content="@yield('meta_description', $defaultDescription)">
+    <meta property="og:description" content="@yield('og_description', $defaultDescription)">
+    <meta name="twitter:description" content="@yield('twitter_description', $defaultDescription)">
 
     <!-- OpenGraph / Facebook / iMessage / Discord -->
     <meta property="og:type" content="article">
@@ -50,7 +56,7 @@
 </head>
 <body class="bg-slate-100 text-slate-900 antialiased min-h-screen flex flex-col">
     <header class="bg-slate-900 text-white border-b-4 border-amber-400">
-        <div class="max-w-3xl mx-auto px-4 py-8 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div class="max-w-3xl mx-auto px-4 py-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
             <div>
            <a href="{{ route('rules.index') }}" class="flex items-center gap-4 group">
                 {{-- Official Compliance Clipboard Seal --}}
@@ -65,9 +71,15 @@
                     <p class="text-xs font-mono uppercase tracking-widest text-amber-400">
                         Standard Operating Procedures // Public Notice
                     </p>
-                    <h1 class="text-2xl sm:text-3xl font-bold tracking-tight mt-1 group-hover:text-amber-300 transition">
-                        Team Lead Josh's Guidelines for Retail Customers
-                    </h1>
+                    @if(request()->is('/'))
+                        <h1 class="text-2xl sm:text-3xl font-bold tracking-tight mt-1 group-hover:text-amber-300 transition">
+                            Team Lead Josh's Guidelines for Retail Customers
+                        </h1>
+                    @else
+                        <p class="text-2xl sm:text-3xl font-bold tracking-tight mt-1 group-hover:text-amber-300 transition">
+                            Team Lead Josh's Guidelines for Retail Customers
+                        </p>
+                    @endif
                 </div>
             </a>
             </div>
@@ -85,19 +97,28 @@
         </div>
     </header>
 
-    <main class="max-w-3xl w-full mx-auto px-4 py-10 flex-1">
+    @if(request()->is('/'))
+        <div class="max-w-3xl mx-auto px-4 pt-3 pb-1 text-center">
+            <p class="text-sm sm:text-base text-slate-600 italic leading-relaxed">
+                Rules that don't really exist,<br class="hidden sm:inline">
+                but seem like they must, to explain what we're seeing in the picture.
+            </p>
+        </div>
+    @endif
+
+    <main class="max-w-3xl w-full mx-auto px-4 {{ request()->is('/') ? 'pt-3 pb-10' : 'py-10' }} flex-1">
         {{ $slot }}
     </main>
 
     <footer class="border-t border-slate-200 bg-white py-6 text-center text-xs font-mono text-slate-500">
-    &copy; <?php echo date("Y"); ?> Team Lead Josh // OFFICIAL COMPLIANCE HANDBOOK // BUILT WITH LARAVEL &amp; TAILWIND CSS
+        &copy; 2026 Team Lead Josh // OFFICIAL COMPLIANCE HANDBOOK // BUILT WITH LARAVEL &amp; TAILWIND CSS
         <div class="mt-3 flex justify-center gap-4 text-xs font-mono">
-    <a href="{{ route('about') }}" class="underline hover:text-white">About & Stack</a>
-    <span>•</span>
-    <a href="https://github.com/DigitalPickaxeGithub/teamleadrules" target="_blank" rel="noopener noreferrer" class="underline hover:text-white">GitHub</a>
-    <span>•</span>
-    <a href="https://www.linkedin.com/in/josh-malik-196b5a3/" target="_blank" rel="noopener noreferrer" class="underline hover:text-white">LinkedIn</a>
-</div>   
+            <a href="{{ url('/about') }}" class="underline hover:text-slate-900">About &amp; Stack</a>
+            <span>•</span>
+            <a href="https://github.com" target="_blank" rel="noopener noreferrer" class="underline hover:text-slate-900">GitHub</a>
+            <span>•</span>
+            <a href="https://linkedin.com" target="_blank" rel="noopener noreferrer" class="underline hover:text-slate-900">LinkedIn</a>
+        </div>
     </footer>
-</body>
+    </body>
 </html>

@@ -4,7 +4,13 @@
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <meta name="csrf-token" content="{{ csrf_token() }}">
+        @php
+            $defaultDescription = "Team Lead Josh's Rules are the ones that don't really exist, but seem like they must, to explain what we're seeing in the picture.";
+        @endphp
 
+        <meta name="description" content="@yield('meta_description', $defaultDescription)">
+        <meta property="og:description" content="@yield('og_description', $defaultDescription)">
+        <meta name="twitter:description" content="@yield('twitter_description', $defaultDescription)">
         <title>{{ config('app.name', 'Laravel') }}</title>
 
         <!-- Fonts -->

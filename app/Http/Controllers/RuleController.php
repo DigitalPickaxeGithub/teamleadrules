@@ -7,11 +7,9 @@ use Illuminate\View\View;
 
 class RuleController extends Controller
 {
-    public function index(): View
+    public function index()
     {
-        $rules = Rule::where('is_published', true)
-            ->orderBy('rule_number')
-            ->get();
+        $rules = Rule::orderBy('id')->get();
 
         return view('rules.index', compact('rules'));
     }

@@ -1,9 +1,9 @@
 <x-handbook-layout>
-    {{-- Featured Policy Carousel (Powered by Alpine.js) --}}
+    {{-- Top Orientation Briefing Carousel --}}
     <section
         x-data="{
             total: {{ $rules->count() }},
-            current: {{ $rules->count() > 0 ? 'Math.floor(Math.random() * ' . $rules->count() . ')' : 0 }},
+            current: Math.floor(Math.random() * {{ max($rules->count(), 1) }}),
             next() { this.current = (this.current + 1) % this.total },
             prev() { this.current = (this.current - 1 + this.total) % this.total }
         }"
@@ -35,11 +35,19 @@
         </div>
 
         <div class="bg-white rounded-xl shadow-md border border-slate-200 overflow-hidden">
-            @foreach ($rules as $index => $rule)
+            @foreach($rules as $index => $rule)
+                @php
+                    $policyCode = 'POLICY #' . str_pad($rule->id, 3, '0', STR_PAD_LEFT);
+                    $noteLabel = $rule->note_label ?? 'Field Note';
+                @endphp
+
                 <article x-show="current === {{ $index }}" x-cloak>
                     <div class="px-6 py-4 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
-                        <a href="{{ route('rules.show', $rule) }}" class="font-mono text-xs font-bold uppercase tracking-wider px-2.5 py-1 rounded bg-slate-900 text-amber-400 hover:bg-slate-800">
-                            {{ $rule->policy_code }}
+                        <a
+                            href="{{ route('rules.show', $rule) }}"
+                            class="font-mono text-xs font-bold uppercase tracking-wider px-2.5 py-1 rounded bg-slate-900 text-amber-400 hover:bg-slate-800"
+                        >
+                            {{ $policyCode }}
                         </a>
 
                         <div class="flex items-center gap-3">
@@ -47,17 +55,16 @@
                                 DEPT: {{ $rule->department }}
                             </span>
 
-                            {{-- Quick Share / Copy Link Button --}}
                             <div
                                 x-data="{
                                     copied: false,
                                     canNativeShare: !!navigator.share,
                                     shareUrl: '{{ route('rules.show', $rule) }}',
-                                    shareTitle: @js($rule->policy_code . ' — ' . $rule->title),
+                                    shareTitle: @js($policyCode . ' — ' . $rule->title),
                                     shareText: @js($rule->body),
                                     async share() {
                                         if (window._paq) {
-                                            _paq.push(['trackEvent', 'Share', 'Carousel Share', '{{ $rule->policy_code }}']);
+                                            _paq.push(['trackEvent', 'Share', 'Carousel Share', '{{ $policyCode }}']);
                                         }
                                         if (this.canNativeShare) {
                                             try {
@@ -88,7 +95,7 @@
                         </div>
                     </div>
 
-                    @if ($rule->photo_path && file_exists(public_path('storage/' . $rule->photo_path)))
+                    @if($rule->photo_path)
                         <div
                             x-data="{ showNote: false }"
                             class="relative bg-slate-950 flex justify-center overflow-hidden"
@@ -96,15 +103,12 @@
                             <a href="{{ route('rules.show', $rule) }}" class="block flex justify-center">
                                 <img
                                     src="{{ asset('storage/' . $rule->photo_path) }}"
-                                    alt="Field evidence for Rule {{ $rule->rule_number }}"
+                                    alt="Field evidence for Rule {{ $rule->id }}"
                                     class="h-80 sm:h-96 w-auto object-contain"
                                 >
                             </a>
 
-                            @if ($rule->field_note)
-                                @php
-                                    $noteLabel = $rule->field_note_label ?? 'Field Note';
-                                @endphp
+                            @if($rule->field_note)
                                 <button
                                     type="button"
                                     @click.stop="showNote = !showNote"
@@ -132,7 +136,7 @@
                     <div class="p-6">
                         <h2 class="text-xl font-bold text-slate-900">
                             <a href="{{ route('rules.show', $rule) }}" class="hover:text-amber-700 transition">
-                                Rule {{ $rule->rule_number }} — {{ $rule->title }}
+                                Rule {{ $rule->id }} — {{ $rule->title }}
                             </a>
                         </h2>
                         <p class="mt-3 text-slate-700 leading-relaxed">
@@ -142,56 +146,57 @@
                 </article>
             @endforeach
         </div>
-
-        {{-- Quick Policy Jump Pills --}}
-        <div class="flex flex-wrap justify-center gap-2 mt-4">
-            @foreach ($rules as $index => $rule)
-                <button
-                    type="button"
-                    @click="current = {{ $index }}"
-                    :class="current === {{ $index }} ? 'bg-slate-900 text-amber-400 border-slate-900' : 'bg-white text-slate-600 border-slate-300 hover:border-slate-400'"
-                    class="px-2.5 py-1 rounded border font-mono text-xs font-semibold transition"
-                >
-                    #{{ str_pad((string) $rule->rule_number, 3, '0', STR_PAD_LEFT) }}
-                </button>
-            @endforeach
-        </div>
     </section>
 
-    {{-- Full Index Grid Below --}}
-    <section>
-        <h3 class="font-mono text-xs uppercase tracking-widest text-slate-500 mb-4 border-b border-slate-200 pb-2">
-            Complete Policy Directory ({{ $rules->count() }} Active Directives)
-        </h3>
-
+    {{-- Bottom Rule Archive Grid with Alpine "Load More" --}}
+    <section x-data="{ limit: 6, total: {{ $rules->count() }} }">
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
-            @foreach ($rules as $rule)
-                <a href="{{ route('rules.show', $rule) }}" class="group bg-white rounded-lg border border-slate-200 overflow-hidden shadow-sm hover:shadow-md transition flex flex-col">
-                    @if ($rule->photo_path && file_exists(public_path('storage/' . $rule->photo_path)))
+            @foreach($rules as $index => $rule)
+                <a
+                    href="{{ route('rules.show', $rule) }}"
+                    x-show="{{ $index }} < limit"
+                    x-transition.opacity.duration.200ms
+                    class="group bg-white rounded-lg border border-slate-200 overflow-hidden shadow-sm hover:shadow-md transition flex flex-col"
+                >
+                    @if($rule->photo_path)
                         <div class="bg-slate-950 h-44 overflow-hidden flex justify-center">
                             <img
                                 src="{{ asset('storage/' . $rule->photo_path) }}"
-                                alt="Rule {{ $rule->rule_number }}"
+                                alt="Rule {{ $rule->id }}"
                                 class="h-full w-full object-cover group-hover:scale-105 transition duration-300"
                             >
                         </div>
-                                            @endif
+                    @endif
+
                     <div class="p-4 flex-1 flex flex-col justify-between">
                         <div>
                             <div class="flex items-center justify-between text-[11px] font-mono text-slate-500 mb-1">
-                                <span class="font-bold text-slate-900">{{ $rule->policy_code }}</span>
+                                <span class="font-bold text-slate-900">
+                                    POLICY #{{ str_pad($rule->id, 3, '0', STR_PAD_LEFT) }}
+                                </span>
                                 <span>{{ $rule->department }}</span>
                             </div>
                             <h4 class="font-bold text-slate-900 group-hover:text-amber-700 transition">
                                 {{ $rule->title }}
                             </h4>
                             <p class="mt-2 text-sm text-slate-600 line-clamp-2">
+                           <p class="mt-2 text-sm text-slate-600 line-clamp-2">
                                 {{ $rule->body }}
                             </p>
                         </div>
                     </div>
                 </a>
             @endforeach
+        </div>
+
+        <div x-show="limit < total" x-cloak class="mt-8 text-center">
+            <button
+                type="button"
+                @click="limit += 6"
+                class="inline-flex items-center gap-2 px-5 py-2.5 rounded bg-slate-900 text-amber-400 font-mono text-xs font-bold uppercase tracking-wider hover:bg-slate-800 transition shadow-sm"
+            >
+                <span>Load More Guidelines (<span x-text="total - limit"></span> remaining)</span>
+            </button>
         </div>
     </section>
 </x-handbook-layout>
