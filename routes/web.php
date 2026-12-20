@@ -6,6 +6,21 @@ use App\Http\Controllers\RuleController;
 use App\Models\Rule;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Facades\Response;
+
+Route::get('/feed', function () {
+    $rules = Rule::query()
+        ->where('is_published', true)
+        ->orderByDesc('rule_number')
+        ->take(20)
+        ->get();
+
+    $content = view('feed.rss', compact('rules'));
+
+    return Response::make($content, 200, [
+        'Content-Type' => 'application/rss+xml; charset=UTF-8',
+    ]);
+})->name('feed');
 
 Route::post('/rules/{rule:rule_number}/comply', RuleComplianceController::class)
     ->middleware('auth')

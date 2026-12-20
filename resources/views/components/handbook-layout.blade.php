@@ -14,6 +14,7 @@
         $defaultDescription = "Team Lead Josh's Rules are the ones that don't really exist, but seem like they must, to explain what we're seeing in the picture.";
     @endphp
 
+    <link rel="alternate" type="application/rss+xml" title="Team Lead Josh's Guidelines RSS Feed" href="{{ route('feed') }}" />
     <meta name="description" content="@yield('meta_description', $defaultDescription)">
     <meta property="og:description" content="@yield('og_description', $defaultDescription)">
     <meta name="twitter:description" content="@yield('twitter_description', $defaultDescription)">
@@ -118,6 +119,18 @@
             <a href="https://github.com/DigitalPickaxeGithub/teamleadrules" target="_blank" rel="noopener noreferrer" class="underline hover:text-slate-900">GitHub</a>
             <span>•</span>
             <a href="https://linkedin.com/in/josh-malik-196b5a3/" target="_blank" rel="noopener noreferrer" class="underline hover:text-slate-900">LinkedIn</a>
+            <span>&bull;</span>
+
+            <a href="{{ route('feed') }}"
+            class="inline-flex items-center gap-1 hover:text-amber-400 transition-colors"
+            title="Subscribe via RSS">
+                <svg class="w-3.5 h-3.5 text-amber-500" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                    <circle cx="6.18" cy="17.82" r="2.18" />
+                    <path d="M4 4.44v2.83c7.03 0 12.73 5.7 12.73 12.73h2.83c0-8.59-6.97-15.56-15.56-15.56zm0 5.66v2.83c3.9 0 7.07 3.17 7.07 7.07h2.83c0-5.47-4.43-9.9-9.9-9.9z" />
+                </svg>
+                <span>RSS</span>
+            </a>
+
         </div>
     </footer>
     </body>
