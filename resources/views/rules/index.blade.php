@@ -108,26 +108,32 @@
                                 >
                             </a>
 
-                            @if($rule->field_note)
+                            @if ($rule->field_note)
+                                @php
+                                    $customLabel = filled($rule->field_note_label)
+                                        ? trim($rule->field_note_label)
+                                        : null;
+
+                                    $buttonOpenLabel = '+ ' . ($customLabel ?? 'QA Calibration Note');
+                                    $buttonHideLabel = '− Hide ' . ($customLabel ?? 'QA Note');
+                                    $logPrefix = '[' . strtoupper($customLabel ?? 'QA LOG') . ']:';
+                                @endphp
+
                                 <button
                                     type="button"
-                                    @click.stop="showNote = !showNote"
+                                    @click="showNote = !showNote"
                                     class="absolute top-3 right-3 px-2.5 py-1 rounded bg-slate-900/90 border border-amber-400/60 text-amber-300 font-mono text-[11px] uppercase tracking-wider hover:bg-slate-900 transition"
                                 >
-                                    <span x-text="showNote ? '− Hide {{ $noteLabel }}' : '+ {{ $noteLabel }}'"></span>
+                                    <span x-text="showNote ? @js($buttonHideLabel) : @js($buttonOpenLabel)"></span>
                                 </button>
 
                                 <div
                                     x-show="showNote"
-                                    x-transition.opacity.duration.150ms
+                                    x-transition.opacity.duration.200ms
                                     x-cloak
-                                    class="absolute inset-x-0 bottom-0 z-20 bg-slate-950 border-t-2 border-amber-400 px-5 py-3.5 shadow-2xl"
+                                    class="absolute inset-x-0 bottom-0 bg-slate-950/90 border-t border-amber-400/50 px-5 py-3 text-amber-300 font-mono text-xs sm:text-sm"
                                 >
-                                    <p class="font-mono text-xs sm:text-sm font-semibold text-amber-300 tracking-wide">
-                                        <span class="inline-block bg-amber-400 text-slate-950 font-bold px-1.5 py-0.5 rounded mr-2 text-[10px] uppercase">
-                                            {{ $noteLabel }}
-                                        </span>{{ $rule->field_note }}
-                                    </p>
+                                    <span class="text-slate-400 uppercase mr-2">{{ $logPrefix }}</span>{{ $rule->field_note }}
                                 </div>
                             @endif
                         </div>
