@@ -32,3 +32,5 @@ Thumbs.db
 # Private local reference docs (never push to public GitHub)
 /docs/
 /public/hot
+
+.env.sync.local
