@@ -34,6 +34,23 @@
     g.async=true; g.src=u+'matomo.js'; s.parentNode.insertBefore(g,s);
   })();
 </script>
+<script>
+function trackCarouselMove(direction, targetRule) {
+    if (typeof window._paq === 'undefined') {
+        return;
+    }
+
+    const label = targetRule ? String(targetRule).trim() : 'unknown';
+    const numericRule = parseInt(label.replace(/\D/g, ''), 10);
+    const eventArgs = ['trackEvent', 'Carousel', direction, label];
+
+    if (!Number.isNaN(numericRule)) {
+        eventArgs.push(numericRule);
+    }
+
+    window._paq.push(eventArgs);
+}
+</script>
 <!-- End Matomo Code -->
 		@endif
 	</head>

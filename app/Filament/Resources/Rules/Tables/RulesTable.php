@@ -22,7 +22,7 @@ class RulesTable
                     ->searchable(),
                 TextColumn::make('department')
                     ->searchable(),
-                TextColumn::make('photo_path')
+                ImageColumn::make('photo_path')
                     ->searchable(),
                 IconColumn::make('is_published')
                     ->boolean(),

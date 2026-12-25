@@ -1,11 +1,26 @@
 <x-handbook-layout>
-    {{-- Top Orientation Briefing Carousel --}}
+     {{-- Top Orientation Briefing Carousel --}}
     <section
         x-data="{
+            ruleIds: @js($rules->pluck('id')->values()),
             total: {{ $rules->count() }},
             current: Math.floor(Math.random() * {{ max($rules->count(), 1) }}),
-            next() { this.current = (this.current + 1) % this.total },
-            prev() { this.current = (this.current - 1 + this.total) % this.total }
+            track(action) {
+                if (!this.total || !window._paq) return;
+                const ruleId = this.ruleIds[this.current];
+                const policyCode = 'POLICY #' + String(ruleId).padStart(3, '0');
+                window._paq.push(['trackEvent', 'Carousel', action, policyCode, Number(ruleId)]);
+            },
+            next() {
+                if (!this.total) return;
+                this.current = (this.current + 1) % this.total;
+                this.track('Next');
+            },
+            prev() {
+                if (!this.total) return;
+                this.current = (this.current - 1 + this.total) % this.total;
+                this.track('Back');
+            }
         }"
         @keydown.right.window="next()"
         @keydown.left.window="prev()"
