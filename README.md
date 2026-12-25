@@ -1,45 +1,32 @@
 # Team Lead Josh's Guidelines for Retail Customers
 
-An official compliance handbook and field-evidence archive for everyday retail chaos—written in deadpan standard operating procedure (SOP) prose and built as a full-stack Laravel portfolio application.
+A deadpan policy archive turning everyday store chaos into straight-faced directives, built on Laravel.
 
-**Live Site:** [https://rules.joshmalik.com](https://rules.joshmalik.com)
+**Live app:** https://rules.joshmalik.com
 
-## About the Project
+## Overview
 
-**Team Lead Josh's Guidelines for Retail Customers** pairs real floor observations with straight-faced corporate policy language—turning abandoned perishables, impulse-buy detours, and rogue shopping carts into solemn customer directives.
+Floor observations get paired with solemn corporate wording - covering stray carts, abandoned cold goods, and mid-aisle detours. Under the humor sits a clean MVC codebase with Eloquent relations, role-gated admin tools, and lightweight browser reactivity.
 
-Beyond the satire, the application demonstrates clean Laravel MVC architecture, Eloquent relationships, user authentication, and lightweight reactive UI components.
+## Features
 
-## Key Features (v0.1)
+- **Orientation carousel and paged grid:** Starts on a random slide with button and arrow-key navigation, plus an expandable card grid using `Load More Guidelines`.
+- **Hidden photo notes:** Optional per-entry callouts toggle directly over uploaded evidence images.
+- **Share and copy controls:** Uses the browser share sheet when available and falls back to clipboard copy.
+- **Filament admin and bilingual schema:** Manages entries and tables through Filament, with nullable Spanish columns ready on the `rules` table.
+- **Matomo event hooks:** Logs carousel `Next` and `Back` moves, share actions, and note toggles using padded `POLICY #00X` labels.
+- **Compliance relation and clean URLs:** Connects accounts to entries via `rule_user` and binds readable `/rules/{id}` routes.
 
-* **Interactive Orientation Carousel & Policy Directory:** Built with Alpine.js featuring random starting slides, keyboard arrow navigation, quick-jump policy pills (`POLICY #001`–`#007`), and a full policy directory grid.
-* **Tap-to-Reveal Field Notes (Easter Eggs):** Per-rule hidden annotations (`QA Calibration Note`, `Insider Tip`, `Log History`) toggled on demand over field evidence photos.
-* **Shopper Compliance Tracking:** Authenticated users can log or revoke compliance on individual rules via a many-to-many (`rule_user`) Eloquent relationship.
-* **Clean Permalinks:** Human-readable policy URLs (`/rules/7`) powered by custom Laravel Route Model Binding (`{rule:rule_number}`).
+## Stack
 
-## Tech Stack
+- **Server:** PHP 8.4, Laravel 13, Filament, Breeze, MySQL (SQLite locally)
+- **UI:** Blade, Tailwind, Alpine.js, Vite
+- **Analytics:** Self-hosted Matomo
+- **Environment:** Sail in Docker locally; Ubuntu, Apache, PHP-FPM, and Nginx Proxy Manager in production
 
-* **Backend:** PHP 8.4, Laravel 13, MySQL 8.0
-* **Frontend:** Blade Components, Tailwind CSS, Alpine.js, Vite
-* **Authentication:** Laravel Breeze (Blade stack)
-* **Local Dev:** Laravel Sail (Docker)
-* **Production Hosting:** Linux VPS (Ubuntu 22.04), Apache2 + PHP 8.4 FPM behind Nginx Proxy Manager (SSL)
+## Running Locally
 
-## Local Setup
-
-1. Clone the repository and install dependencies:
-   ```bash
-   composer install
-   npm install && npm run build
-   ```
-2. Copy `.env.example` to `.env`, configure database credentials, and generate an application key:
-   ```bash
-   cp .env.example .env
-   php artisan key:generate
-   ```
-3. Run migrations, seed the initial rules, and link public storage:
-   ```bash
-   php artisan migrate --seed
-   php artisan storage:link
-   ```
-4. Place field evidence photos (`rule-001.jpg` through `rule-007.jpg`) inside `storage/app/public/rules/`.
+1. Clone the repo, then install PHP and Node packages and run `npm run build`.
+2. Copy `.env.example` to `.env`, set database values, and generate an app key.
+3. Migrate, seed, and link `storage/app/public`.
+4. Copy `.env.sync.example` to `.env.sync.local` (ignored by Git) and run `scripts/sync-prod-to-dev.sh` to pull JSON exports and uploaded photos into local SQLite via SSH and `rsync`.
